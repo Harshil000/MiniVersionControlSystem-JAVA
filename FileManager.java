@@ -8,16 +8,20 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+// OOP: FileManager is a utility class that abstracts reusable file-system operations.
 class FileManager {
+    // OOP: private constructor enforces non-instantiable utility-class design.
     private FileManager() {
     }
 
+    // OOP: static behavior method exposed without object state.
     static void createDirectoryIfMissing(Path directory) throws IOException {
         if (Files.notExists(directory)) {
             Files.createDirectories(directory);
         }
     }
 
+    // OOP: static behavior method that encapsulates file-creation details.
     static void createFileIfMissing(Path file) throws IOException {
         Path parent = file.getParent();
         if (parent != null) {
@@ -28,6 +32,7 @@ class FileManager {
         }
     }
 
+    // OOP: static behavior method returning a sorted list abstraction for callers.
     static List<Path> listFiles(Path directory) throws IOException {
         List<Path> files = new ArrayList<>();
         if (Files.notExists(directory)) {
@@ -41,6 +46,7 @@ class FileManager {
         return files;
     }
 
+    // OOP: static behavior method that encapsulates recursive deletion algorithm.
     static void deleteRecursively(Path path) throws IOException {
         if (Files.notExists(path)) {
             return;

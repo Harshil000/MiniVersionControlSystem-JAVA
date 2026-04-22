@@ -10,14 +10,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+// OOP: Repository is a domain class that encapsulates all repository state and version-control operations.
 class Repository {
 
+    // OOP: encapsulation + immutability via private final fields.
     private final Path projectRoot;
     private final Path vcsDirectory;
     private final Path commitsDirectory;
     private final Path logFile;
     private final Path ignoreFile;
 
+    // OOP: constructor-based initialization ensures every Repository has valid internal state.
     Repository(Path projectRoot) {
         this.projectRoot = projectRoot;
         this.vcsDirectory = projectRoot.resolve(".vcs");
@@ -26,6 +29,7 @@ class Repository {
         this.ignoreFile = projectRoot.resolve(".vcsignore");
     }
 
+    // OOP: public behavior of Repository abstraction for setting up repository structure.
     String initialize() {
         try {
             FileManager.createDirectoryIfMissing(vcsDirectory);
@@ -50,6 +54,7 @@ class Repository {
         }
     }
 
+    // OOP: behavior method exposing repository status while hiding implementation details.
     String status() {
         if (!isInitialized()) {
             return "Repository is not initialized. Choose option 1 first.";
@@ -75,6 +80,7 @@ class Repository {
         return builder.toString().trim();
     }
 
+    // OOP: behavior method that returns tracked files; filtering rules stay encapsulated inside Repository.
     List<Path> listWorkingDirectoryFiles() {
         if (!Files.exists(projectRoot)) {
             return List.of();
@@ -98,6 +104,7 @@ class Repository {
         return files;
     }
 
+    // OOP: behavior method implementing commit use case through collaboration with Commit and FileManager classes.
     String createCommit(String message) {
         if (!isInitialized()) {
             return "Repository is not initialized. Choose option 1 first.";
@@ -145,6 +152,7 @@ class Repository {
         }
     }
 
+    // OOP: behavior method for restoring repository state; input validation is encapsulated here.
     String restoreCommit(String commitId) {
         if (!isInitialized()) {
             return "Repository is not initialized. Choose option 1 first.";
@@ -177,6 +185,7 @@ class Repository {
         }
     }
 
+    // OOP: behavior method to expose commit history without exposing raw log-file handling to callers.
     String getCommitHistory() {
         if (!isInitialized()) {
             return "Repository is not initialized. Choose option 1 first.";
@@ -203,6 +212,7 @@ class Repository {
         }
     }
 
+    // OOP: behavior method for listing commit identifiers as part of Repository API.
     String listCommitIds() {
         if (!isInitialized()) {
             return "Repository is not initialized. Choose option 1 first.";
@@ -228,10 +238,12 @@ class Repository {
         }
     }
 
+    // OOP: behavior method that offers a simple initialized/not-initialized contract to callers.
     boolean isInitialized() {
         return Files.exists(vcsDirectory) && Files.exists(logFile);
     }
 
+    // OOP: private helper method (encapsulation) used only inside Repository.
     private Path getLatestCommitDirectory() {
         if (!isInitialized()) {
             return null;
@@ -251,6 +263,7 @@ class Repository {
         }
     }
 
+    // OOP: private helper method that hides change-detection logic inside the class.
     private boolean hasChangesSinceLastCommit(List<Path> currentFiles) {
         Path latestCommit = getLatestCommitDirectory();
         if (latestCommit == null) {
@@ -290,6 +303,7 @@ class Repository {
         return false;
     }
 
+    // OOP: private helper method to keep restore workflow modular and encapsulated.
     private void restoreWorkingDirectory(Path commitSnapshot) throws IOException {
         List<String> ignorePatterns = getIgnorePatterns();
         for (Path entry : FileManager.listFiles(projectRoot)) {
@@ -310,6 +324,7 @@ class Repository {
         }
     }
 
+    // OOP: private helper method for parsing ignore configuration; internal concern of Repository.
     private List<String> getIgnorePatterns() {
         if (!Files.exists(ignoreFile)) {
             return List.of();
@@ -330,6 +345,7 @@ class Repository {
         }
     }
 
+    // OOP: private helper method for rule evaluation; supports abstraction of ignore behavior.
     private boolean shouldIgnore(String fileName, List<String> ignorePatterns) {
         for (String pattern : ignorePatterns) {
             if (fileName.endsWith(pattern)) {
